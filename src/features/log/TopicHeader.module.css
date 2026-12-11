@@ -1,0 +1,73 @@
+.header {
+  display: grid;
+  gap: var(--s2);
+}
+
+.name {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.renameForm {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid var(--topic);
+  background: transparent;
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.renameInput:focus-visible {
+  outline: none;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.swatches {
+  display: flex;
+  gap: var(--s2);
+  margin-right: var(--s2);
+}
+
+.swatch {
+  width: 1.125rem;
+  height: 1.125rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--topic);
+  transition: transform 120ms;
+}
+
+.swatch:hover {
+  transform: scale(1.15);
+}
+
+.swatch[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--topic);
+}

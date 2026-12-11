@@ -1,0 +1,36 @@
+.log {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: var(--s7);
+  align-items: start;
+}
+
+.main {
+  display: grid;
+  gap: var(--s6);
+  min-width: 0;
+}
+
+.empty {
+  display: grid;
+  gap: var(--s4);
+  color: var(--muted);
+}
+
+.empty a {
+  color: var(--accent);
+}
+
+.title {
+  color: var(--ink);
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 720px) {
+  .log {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+}

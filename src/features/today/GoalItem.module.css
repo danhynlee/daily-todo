@@ -1,0 +1,94 @@
+.goal {
+  display: grid;
+  grid-template-columns: 1.5rem 1.25rem 1fr;
+  column-gap: var(--s3);
+  align-items: start;
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rank {
+  padding-top: 0.3rem;
+  color: var(--faint);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.3rem;
+  padding: 0;
+  border: 1.5px solid var(--topic);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--bg);
+  transition:
+    background-color 200ms var(--ease),
+    transform 200ms var(--ease);
+}
+
+button.check:hover {
+  background: color-mix(in srgb, var(--topic) 18%, transparent);
+}
+
+.goal[data-done] .check {
+  background: var(--topic);
+  animation: fill 260ms var(--ease);
+}
+
+.main {
+  display: grid;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 2rem;
+}
+
+.name {
+  font-size: var(--text-lg);
+  font-weight: 550;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+.reveal {
+  display: flex;
+}
+
+/* On devices with a mouse, keep reorder controls out of the way until needed. */
+@media (hover: hover) {
+  .reveal {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .goal:hover .reveal,
+  .goal:focus-within .reveal {
+    opacity: 1;
+  }
+}
+
+@keyframes fill {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+}

@@ -1,0 +1,69 @@
+:root {
+  color-scheme: light dark;
+
+  /* Base palette */
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --ink: #1a2030;
+  --muted: #646c7e;
+  --faint: #a3a9b6;
+  --rule: #e3e6ec;
+  --accent: #3a3fb5;
+  --accent-ink: #ffffff;
+  --danger: #b3364a;
+
+  /* Topic colors: identify a topic on the calendar and in its log */
+  --topic-slate: #4c6a92;
+  --topic-moss: #5c7d38;
+  --topic-plum: #8a4f7d;
+  --topic-ochre: #ad7614;
+  --topic-teal: #2a7d78;
+  --topic-rose: #b5525f;
+
+  /* Type */
+  --font-sans: 'Inter Tight Variable', 'Inter Tight', ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-display: clamp(2.75rem, 9vw, 5rem);
+
+  /* Space (4px grid) */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --measure: 44rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #13161d;
+    --surface: #1a1e27;
+    --ink: #e7e9ef;
+    --muted: #9aa1b2;
+    --faint: #5d6474;
+    --rule: #272c37;
+    --accent: #a6aaf7;
+    --accent-ink: #13161d;
+    --danger: #f08a9a;
+
+    --topic-slate: #8ea9cf;
+    --topic-moss: #9ebd78;
+    --topic-plum: #c690ba;
+    --topic-ochre: #dcb05a;
+    --topic-teal: #6fc2bc;
+    --topic-rose: #e4909b;
+  }
+}

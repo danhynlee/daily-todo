@@ -1,0 +1,33 @@
+.commit {
+  display: grid;
+  gap: var(--s1);
+  line-height: 1.6;
+}
+
+.line {
+  display: flex;
+  gap: var(--s3);
+  align-items: baseline;
+}
+
+.hash {
+  flex: none;
+  color: var(--muted);
+}
+
+.subject {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.body {
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 481px) {
+  .commit[data-hash] .body {
+    padding-left: calc(7ch + var(--s3));
+  }
+}

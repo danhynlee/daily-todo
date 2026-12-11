@@ -1,0 +1,94 @@
+.graph {
+  --rail-x: 0.4375rem;
+  --node: 0.875rem;
+  --node-top: 0.3rem;
+  display: grid;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.empty a {
+  color: var(--accent);
+}
+
+/* Every row draws its own piece of the rail so the line stays continuous. */
+.monthLabel,
+.commit {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.monthLabel::before,
+.commit::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--rail-x) - 1px);
+  width: 2px;
+  background: var(--topic);
+}
+
+/* The rail starts at the first month label and ends at the oldest commit. */
+.graph > .month:first-child .monthLabel::before {
+  top: 50%;
+}
+
+.graph > .month:last-child .commit:last-child::before {
+  bottom: auto;
+  height: calc(var(--node-top) + var(--node) / 2);
+}
+
+.monthLabel {
+  padding-top: var(--s2);
+  padding-bottom: var(--s4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.month:not(:first-child) .monthLabel {
+  padding-top: var(--s5);
+}
+
+.commit {
+  padding-bottom: var(--s5);
+}
+
+.node {
+  position: absolute;
+  top: var(--node-top);
+  left: calc(var(--rail-x) - var(--node) / 2);
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  background: var(--topic);
+  box-shadow: 0 0 0 3px var(--bg);
+}
+
+.content {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  gap: var(--s3);
+  align-items: baseline;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.meta a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.meta a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

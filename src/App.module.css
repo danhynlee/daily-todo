@@ -1,0 +1,39 @@
+.shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s8);
+  width: min(100% - 2 * var(--s5), var(--measure));
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding-block: var(--s5) var(--s6);
+}
+
+.shell[data-view='calendar'],
+.shell[data-view='log'] {
+  width: min(100% - 2 * var(--s5), 56rem);
+}
+
+.main {
+  min-width: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -3rem;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.skip:focus {
+  top: var(--s4);
+}
+
+@media (max-width: 480px) {
+  .shell {
+    gap: var(--s7);
+    width: min(100% - 2 * var(--s4), var(--measure));
+  }
+}
