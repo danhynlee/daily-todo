@@ -4,7 +4,7 @@ Plan a few goals a day, write down what you actually did like a git commit, and 
 
 I built this to keep my interview prep focused. Each day I pick a few topics, such as LeetCode, system design or something new to learn, and put them in priority order. When I finish one, I write a short commit message about what I did. Over time each topic builds up its own log, so I can see exactly what I've covered.
 
-**Live app:** https://&lt;your-username&gt;.github.io/daily-todo/
+**Live app:** https://danhynlee.github.io/daily-todo/
 
 ![Today view](docs/today-desktop-light.png)
 
