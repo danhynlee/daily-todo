@@ -199,14 +199,16 @@ function SignIn() {
       </div>
 
       <div className={styles.alternatives}>
-        <button
-          type="button"
-          className={`btn ${styles.google}`}
-          onClick={() => void run(auth.signInWithGoogle)}
-        >
-          <GoogleMark />
-          Continue with Google
-        </button>
+        {auth.google && (
+          <button
+            type="button"
+            className={`btn ${styles.google}`}
+            onClick={() => void run(auth.signInWithGoogle)}
+          >
+            <GoogleMark />
+            Continue with Google
+          </button>
+        )}
         <button type="button" className="btn btn-quiet" onClick={emailLink} disabled={busy}>
           Email me a sign-in link instead
         </button>

@@ -20,5 +20,8 @@ export const supabase: SupabaseClient | null =
       })
     : null;
 
+/** Google sign-in needs setting up in Supabase first, so its button is off until then. */
+export const googleSignIn = import.meta.env.VITE_AUTH_GOOGLE === 'true';
+
 /** Where sign-in links and OAuth send people back to: this app, on this origin. */
 export const authRedirectUrl = () => new URL(import.meta.env.BASE_URL, window.location.origin).href;

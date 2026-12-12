@@ -1,7 +1,7 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { href } from '../lib/route';
-import { authRedirectUrl, supabase as defaultClient } from '../sync/supabase';
+import { authRedirectUrl, googleSignIn, supabase as defaultClient } from '../sync/supabase';
 import { AuthContext, guestOnly, type AuthUser, type AuthValue } from './auth';
 
 const toUser = (u: User | null | undefined): AuthUser | null =>
@@ -65,6 +65,7 @@ export function AuthProvider({
       enabled: true,
       ready,
       user,
+      google: googleSignIn,
       recovering,
       ...(error ? { error } : {}),
       async signInWithPassword(email, password) {

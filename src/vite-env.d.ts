@@ -5,6 +5,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_URL?: string;
   /** The project's public (anon / publishable) key. Row-level security protects the data. */
   readonly VITE_SUPABASE_ANON_KEY?: string;
+  /** Set to "true" once the Google provider is set up in Supabase, to show its button. */
+  readonly VITE_AUTH_GOOGLE?: string;
 }
 
 interface ImportMeta {
