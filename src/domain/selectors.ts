@@ -62,3 +62,7 @@ export const subjectOf = (message: string) => message.split('\n', 1)[0]!.trim();
 
 /** Everything after the first line, trimmed. */
 export const bodyOf = (message: string) => message.split('\n').slice(1).join('\n').trim();
+
+/** Whether there's nothing saved at all: no topics, plans or log entries. */
+export const isEmptyState = (state: AppState) =>
+  state.topics.length === 0 && state.entries.length === 0 && Object.keys(state.days).length === 0;

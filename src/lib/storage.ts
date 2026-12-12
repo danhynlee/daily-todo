@@ -1,15 +1,30 @@
 import { emptyState, type AppState } from '../domain/types';
 import { validateState } from '../domain/validate';
+import type { SyncStatus } from '../sync/syncQueue';
 
 export const STORAGE_KEY = 'daily-focus';
 export const SCHEMA_VERSION = 1;
 
-/** Where app state lives. Swap the implementation to add syncing later. */
+/** Background saving, for adapters that save over the network. */
+export interface SyncState {
+  readonly status: SyncStatus;
+  subscribe(listener: (status: SyncStatus) => void): () => void;
+  /** Resolves once everything saved so far has reached the server. */
+  settled(): Promise<void>;
+}
+
+/** Where app state lives: this browser (guest) or the user's account. */
 export interface StorageAdapter {
-  load(): AppState;
-  save(state: AppState): void;
-  /** Calls `onChange` when another tab changes the data. Returns an unsubscribe function. */
+  /** Set by adapters that load over the network: their `load` returns a promise. */
+  readonly remote?: boolean;
+  load(): AppState | Promise<AppState>;
+  /** Saves `state`. `prev` is the state last loaded or saved, for adapters that write changes only. */
+  save(state: AppState, prev: AppState): void;
+  /** Calls `onChange` when the data changes somewhere else. Returns an unsubscribe function. */
   subscribe?(onChange: (state: AppState) => void): () => void;
+  sync?: SyncState;
+  /** Starts background work (listeners, timers). Returns a function that stops it. */
+  connect?(): () => void;
 }
 
 interface Envelope {
@@ -70,3 +85,10 @@ export class LocalStorageAdapter implements StorageAdapter {
     return () => window.removeEventListener('storage', handler);
   }
 }
+
+/** What a guest saved in this browser, which stays here even while someone is signed in. */
+export const readGuestData = (storage: Storage = window.localStorage): AppState =>
+  new LocalStorageAdapter(storage).load();
+
+export const clearGuestData = (storage: Storage = window.localStorage) =>
+  storage.removeItem(STORAGE_KEY);

@@ -1,0 +1,31 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3) var(--s4);
+  margin-bottom: var(--s6);
+  padding: var(--s4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.banner p {
+  flex: 1 1 16rem;
+  color: var(--muted);
+}
+
+.banner strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.actions {
+  display: flex;
+  gap: var(--s2);
+}
+
+.error {
+  color: var(--danger);
+}

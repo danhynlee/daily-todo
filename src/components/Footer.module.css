@@ -22,3 +22,34 @@
 .status:empty {
   display: none;
 }
+
+.footer a {
+  color: var(--ink);
+}
+
+.sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--topic-moss);
+  transition: background-color 200ms;
+}
+
+.sync[data-status='saving'] .dot {
+  background: var(--faint);
+}
+
+.sync[data-status='offline'] .dot,
+.sync[data-status='error'] .dot {
+  background: var(--danger);
+}
+
+.sync[data-status='error'] {
+  color: var(--danger);
+}
