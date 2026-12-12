@@ -1,3 +1,4 @@
+import { Clock } from '../../components/Clock';
 import { previousPlannedDay, topicMap } from '../../domain/selectors';
 import {
   addDays,
@@ -26,9 +27,12 @@ export function TodayView() {
         <h1 id="today-heading" className={styles.weekday}>
           {formatWeekday(today)}
         </h1>
-        <p className={styles.date}>
-          {formatMonthDay(today)}, {fromDateKey(today).getFullYear()}
-        </p>
+        <div className={styles.dateline}>
+          <p className={styles.date}>
+            {formatMonthDay(today)}, {fromDateKey(today).getFullYear()}
+          </p>
+          <Clock className={styles.clock} />
+        </div>
       </header>
 
       {goals.length > 0 && (

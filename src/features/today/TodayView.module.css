@@ -15,9 +15,22 @@
   letter-spacing: -0.045em;
 }
 
+.dateline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+}
+
 .date {
   color: var(--muted);
   font-size: var(--text-lg);
+}
+
+.clock {
+  color: var(--muted);
+  font-size: var(--text-md);
 }
 
 .progress {

@@ -75,6 +75,7 @@ const monthDayFmt = fmt({ month: 'long', day: 'numeric' });
 const shortFmt = fmt({ weekday: 'short', month: 'short', day: 'numeric' });
 const fullFmt = fmt({ weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 const monthFmt = fmt({ month: 'long', year: 'numeric' });
+const timeFmt = fmt({ hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
 /** "Thursday" */
 export const formatWeekday = (key: DateKey) => weekdayFmt.format(fromDateKey(key));
@@ -86,6 +87,8 @@ export const formatShort = (key: DateKey) => shortFmt.format(fromDateKey(key));
 export const formatFull = (key: DateKey) => fullFmt.format(fromDateKey(key));
 /** "December 2026" */
 export const formatMonth = ({ year, month }: Month) => monthFmt.format(new Date(year, month, 1));
+/** "3:42:07 PM", or "15:42:07" where the locale uses a 24-hour clock */
+export const formatTime = (d: Date) => timeFmt.format(d);
 
 /** "today", "yesterday", or a weekday for the past week, else a short date. */
 export function formatRelative(key: DateKey, today: DateKey): string {
