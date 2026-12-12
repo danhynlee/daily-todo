@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { href } from '../lib/route';
 import { authRedirectUrl, supabase as defaultClient } from '../sync/supabase';
 import { AuthContext, guestOnly, type AuthUser, type AuthValue } from './auth';
 
@@ -27,6 +28,7 @@ export function AuthProvider({
   const [user, setUser] = useState<AuthUser | null>(null);
   const [ready, setReady] = useState(!client);
   const [error, setError] = useState<string>();
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     if (!client) return;
@@ -39,7 +41,12 @@ export function AuthProvider({
       setUser(toUser(data.session?.user));
       setReady(true);
     });
-    const { data } = client.auth.onAuthStateChange((_event, session) => {
+    const { data } = client.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        // Signed in from a reset link: take them to choose a new password.
+        setRecovering(true);
+        window.location.hash = href('account');
+      }
       // Keep the same object while the user is unchanged, so token refreshes don't reload data.
       const next = toUser(session?.user);
       setUser((current) =>
@@ -58,7 +65,24 @@ export function AuthProvider({
       enabled: true,
       ready,
       user,
+      recovering,
       ...(error ? { error } : {}),
+      async signInWithPassword(email, password) {
+        setError(undefined);
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      },
+      async signUp(email, password) {
+        setError(undefined);
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: { emailRedirectTo: authRedirectUrl() },
+        });
+        if (error) throw error;
+        // With email confirmation on, there's no session until the link is clicked.
+        return { confirmEmail: !data.session };
+      },
       async signInWithEmail(email) {
         const { error } = await client.auth.signInWithOtp({
           email,
@@ -73,13 +97,25 @@ export function AuthProvider({
         });
         if (error) throw error;
       },
+      async sendPasswordReset(email) {
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: authRedirectUrl(),
+        });
+        if (error) throw error;
+      },
+      async setPassword(password) {
+        const { error } = await client.auth.updateUser({ password });
+        if (error) throw error;
+        setRecovering(false);
+      },
       async signOut() {
+        setRecovering(false);
         setError(undefined);
         const { error } = await client.auth.signOut();
         if (error) throw error;
       },
     };
-  }, [client, ready, user, error]);
+  }, [client, ready, user, error, recovering]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

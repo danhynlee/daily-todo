@@ -5,8 +5,22 @@ import { useAuth } from '../../state/auth';
 import { useAppState } from '../../state/context';
 import styles from './AccountView.module.css';
 
-const message = (error: unknown) =>
-  error instanceof Error ? error.message : 'Something went wrong. Try again.';
+/** Friendlier wording for the auth errors people actually run into. */
+const FRIENDLY: Record<string, string> = {
+  invalid_credentials: "That email and password don't match.",
+  email_not_confirmed: 'Confirm your email first: check your inbox for the link.',
+  user_already_exists: 'There’s already an account with that email. Sign in instead.',
+  same_password: 'That’s already your password.',
+  over_email_send_rate_limit: 'Too many emails sent. Wait a minute and try again.',
+};
+
+function authMessage(error: unknown): string {
+  const code = (error as { code?: unknown } | null)?.code;
+  if (typeof code === 'string' && FRIENDLY[code]) return FRIENDLY[code];
+  return error instanceof Error ? error.message : 'Something went wrong. Try again.';
+}
+
+const MIN_PASSWORD = 8;
 
 export function AccountView() {
   const { enabled, user } = useAuth();
@@ -21,41 +35,77 @@ export function AccountView() {
   return user ? <SignedIn email={user.email} /> : <SignIn />;
 }
 
-function SignIn() {
-  const { signInWithEmail, signInWithGoogle, error: redirectError } = useAuth();
-  const [email, setEmail] = useState('');
-  const [sentTo, setSentTo] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(redirectError);
+type Mode = 'sign-in' | 'sign-up';
 
-  const sendLink = async (event: FormEvent) => {
-    event.preventDefault();
+function SignIn() {
+  const auth = useAuth();
+  const [mode, setMode] = useState<Mode>('sign-in');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(auth.error);
+  /** A "check your email" message after sending a link. */
+  const [sent, setSent] = useState<string>();
+
+  const run = async (task: () => Promise<string | void>) => {
     setBusy(true);
     setError(undefined);
     try {
-      await signInWithEmail(email.trim());
-      setSentTo(email.trim());
+      const notice = await task();
+      if (notice) setSent(notice);
     } catch (e) {
-      setError(message(e));
+      setError(authMessage(e));
     } finally {
       setBusy(false);
     }
   };
 
-  const google = async () => {
-    setError(undefined);
-    try {
-      await signInWithGoogle();
-    } catch (e) {
-      setError(message(e));
-    }
+  const trimmed = email.trim();
+  const needEmail = (action: string) => {
+    if (trimmed) return false;
+    setError(`Enter your email above, then ${action}.`);
+    return true;
   };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void run(async () => {
+      if (mode === 'sign-in') return auth.signInWithPassword(trimmed, password);
+      const { confirmEmail } = await auth.signUp(trimmed, password);
+      if (confirmEmail) {
+        return `We sent a link to ${trimmed}. Open it in this browser to confirm your account.`;
+      }
+    });
+  };
+
+  const forgot = () => {
+    if (needEmail('choose “Forgot password?”')) return;
+    void run(async () => {
+      await auth.sendPasswordReset(trimmed);
+      return `If there’s an account for ${trimmed}, we sent it a link to choose a new password. Open it in this browser.`;
+    });
+  };
+
+  const emailLink = () => {
+    if (needEmail('ask for a link')) return;
+    void run(async () => {
+      await auth.signInWithEmail(trimmed);
+      return `Check ${trimmed} for a sign-in link, and open it in this browser.`;
+    });
+  };
+
+  const switchMode = (next: Mode) => {
+    setMode(next);
+    setError(undefined);
+  };
+
+  const signingUp = mode === 'sign-up';
 
   return (
     <section className={styles.account} aria-labelledby="account-heading">
       <header className={styles.head}>
         <h1 id="account-heading" className={styles.title}>
-          Sign in
+          {signingUp ? 'Create an account' : 'Sign in'}
         </h1>
         <p className={styles.lede}>
           Keep your goals and log in an account and pick them up on any device. Without one,
@@ -63,58 +113,110 @@ function SignIn() {
         </p>
       </header>
 
-      {sentTo ? (
+      {sent ? (
         <div className={styles.sent} role="status">
-          <p>
-            Check <strong>{sentTo}</strong> for a sign-in link, and open it in this browser.
-          </p>
-          <button type="button" className="btn btn-quiet" onClick={() => setSentTo(undefined)}>
-            Use a different email
+          <p>{sent}</p>
+          <button type="button" className="btn btn-quiet" onClick={() => setSent(undefined)}>
+            Back
           </button>
         </div>
       ) : (
-        <form className={styles.form} onSubmit={sendLink}>
-          <label htmlFor="email" className={styles.label}>
-            Email
-          </label>
-          <div className={styles.row}>
-            <input
-              id="email"
-              className={styles.input}
-              type="email"
-              required
-              autoComplete="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <button type="submit" className="btn btn-primary" disabled={busy || !email.trim()}>
-              {busy ? 'Sending…' : 'Email me a link'}
+        <>
+          <form className={styles.form} onSubmit={submit}>
+            <div className={styles.field}>
+              <label htmlFor="email" className={styles.label}>
+                Email
+              </label>
+              <input
+                id="email"
+                className={styles.input}
+                type="email"
+                required
+                autoComplete={signingUp ? 'email' : 'username'}
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="password" className={styles.label}>
+                Password
+              </label>
+              <input
+                id="password"
+                className={styles.input}
+                type="password"
+                required
+                minLength={signingUp ? MIN_PASSWORD : undefined}
+                autoComplete={signingUp ? 'new-password' : 'current-password'}
+                aria-describedby={signingUp ? 'password-hint' : undefined}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              {signingUp && (
+                <p id="password-hint" className={styles.hint}>
+                  At least {MIN_PASSWORD} characters.
+                </p>
+              )}
+            </div>
+            <div className={styles.submitRow}>
+              <button
+                type="submit"
+                className="btn btn-primary"
+                disabled={busy || !trimmed || !password}
+              >
+                {busy ? 'One moment…' : signingUp ? 'Create account' : 'Sign in'}
+              </button>
+              {!signingUp && (
+                <button type="button" className="btn btn-quiet" onClick={forgot} disabled={busy}>
+                  Forgot password?
+                </button>
+              )}
+            </div>
+          </form>
+
+          <p className={styles.switch}>
+            {signingUp ? 'Already have an account?' : 'New here?'}{' '}
+            <button
+              type="button"
+              className={styles.link}
+              onClick={() => switchMode(signingUp ? 'sign-in' : 'sign-up')}
+            >
+              {signingUp ? 'Sign in' : 'Create an account'}
             </button>
-          </div>
-        </form>
+          </p>
+        </>
       )}
-
-      <div className={styles.or} aria-hidden="true">
-        or
-      </div>
-
-      <button type="button" className={`btn ${styles.google}`} onClick={google}>
-        <GoogleMark />
-        Continue with Google
-      </button>
 
       {error && (
         <p className={styles.error} role="alert">
           {error}
         </p>
       )}
+
+      <div className={styles.or} aria-hidden="true">
+        or
+      </div>
+
+      <div className={styles.alternatives}>
+        <button
+          type="button"
+          className={`btn ${styles.google}`}
+          onClick={() => void run(auth.signInWithGoogle)}
+        >
+          <GoogleMark />
+          Continue with Google
+        </button>
+        <button type="button" className="btn btn-quiet" onClick={emailLink} disabled={busy}>
+          Email me a sign-in link instead
+        </button>
+      </div>
     </section>
   );
 }
 
 function SignedIn({ email }: { email: string | undefined }) {
-  const { signOut } = useAuth();
+  const { signOut, recovering } = useAuth();
   const { state, phase, sync } = useAppState();
   const [error, setError] = useState<string>();
   const [guest] = useState(readGuestData);
@@ -124,7 +226,7 @@ function SignedIn({ email }: { email: string | undefined }) {
     if (unsaved && !window.confirm("Some changes haven't saved yet and will be lost. Sign out?")) {
       return;
     }
-    signOut().catch((e: unknown) => setError(message(e)));
+    signOut().catch((e: unknown) => setError(authMessage(e)));
   };
 
   return (
@@ -145,6 +247,8 @@ function SignedIn({ email }: { email: string | undefined }) {
         </p>
       )}
 
+      <PasswordForm recovering={recovering} />
+
       <div>
         <button type="button" className="btn" onClick={onSignOut}>
           Sign out
@@ -157,6 +261,77 @@ function SignedIn({ email }: { email: string | undefined }) {
         </p>
       )}
     </section>
+  );
+}
+
+function PasswordForm({ recovering }: { recovering: boolean }) {
+  const { setPassword } = useAuth();
+  const [password, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<{ ok: boolean; text: string }>();
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setStatus(undefined);
+    try {
+      await setPassword(password);
+      setValue('');
+      setStatus({ ok: true, text: 'Password saved. Use it to sign in next time.' });
+    } catch (e) {
+      setStatus({ ok: false, text: authMessage(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      className={styles.form}
+      onSubmit={submit}
+      aria-labelledby="password-heading"
+      data-highlight={recovering || undefined}
+    >
+      <h2 id="password-heading" className={styles.subtitle}>
+        {recovering ? 'Choose a new password' : 'Password'}
+      </h2>
+      <p className={styles.hint}>
+        {recovering
+          ? 'You signed in from a reset link. Set a new password to finish.'
+          : 'Set a password to sign in without waiting for an email link. If you already have one, this changes it.'}
+      </p>
+      <div className={styles.field}>
+        <label htmlFor="new-password" className={styles.label}>
+          New password
+        </label>
+        <div className={styles.row}>
+          <input
+            id="new-password"
+            className={styles.input}
+            type="password"
+            required
+            minLength={MIN_PASSWORD}
+            autoComplete="new-password"
+            autoFocus={recovering}
+            value={password}
+            onChange={(e) => setValue(e.target.value)}
+          />
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={busy || password.length < MIN_PASSWORD}
+          >
+            {busy ? 'Saving…' : 'Save password'}
+          </button>
+        </div>
+        <p className={styles.hint}>At least {MIN_PASSWORD} characters.</p>
+      </div>
+      {status && (
+        <p className={status.ok ? styles.ok : styles.error} role={status.ok ? 'status' : 'alert'}>
+          {status.text}
+        </p>
+      )}
+    </form>
   );
 }
 

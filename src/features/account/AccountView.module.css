@@ -26,7 +26,71 @@
 
 .form {
   display: grid;
+  gap: var(--s4);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+/* Inputs on their own line get the same underline as the input rows. */
+.field > .input {
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 150ms;
+}
+
+.field > .input:focus {
+  border-color: var(--ink);
+}
+
+.subtitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.submitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.switch {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.alternatives {
+  display: grid;
+  justify-items: stretch;
   gap: var(--s2);
+}
+
+.form[data-highlight] {
+  padding: var(--s4);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.ok {
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 .label {
