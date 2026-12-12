@@ -31,6 +31,8 @@ jobs:
           # Without them the site builds in guest mode only.
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          # Set the AUTH_GOOGLE variable to true once Google is set up in Supabase.
+          VITE_AUTH_GOOGLE: ${{ vars.AUTH_GOOGLE }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

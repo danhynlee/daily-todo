@@ -13,6 +13,8 @@ export interface AuthValue {
   user: AuthUser | null;
   /** A problem from the last sign-in redirect, such as an expired link. */
   error?: string;
+  /** Whether "Continue with Google" is offered. */
+  google: boolean;
   /** True after arriving from a password-reset link, until a new password is saved. */
   recovering: boolean;
   signInWithPassword(email: string, password: string): Promise<void>;
@@ -34,6 +36,7 @@ export const guestOnly: AuthValue = {
   enabled: false,
   ready: true,
   user: null,
+  google: false,
   recovering: false,
   signInWithPassword: notSetUp,
   signUp: notSetUp,

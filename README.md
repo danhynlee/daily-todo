@@ -13,7 +13,7 @@ I built this to keep my interview prep focused. Each day I pick a few topics, su
 - **Today**: add goals by name and put them in priority order. Topics you've used before are one click away. Mark a goal done by writing what you did; the first line is the summary, like a git subject line.
 - **Calendar**: a month view with a dot for each goal, filled when it was done and in that topic's color. Shows your current streak and commits this month. Pick any day to see what you did, or log work you forgot to record.
 - **Log**: each topic's history, drawn like `git log --graph`, newest first and grouped by month. You can rename a topic, recolor it or archive it.
-- **Accounts, optional**: sign in with an email link or Google to sync across devices. Without an account, everything stays in your browser's localStorage; on first sign-in you can move it into the account. Export and import a JSON backup from the footer either way.
+- **Accounts, optional**: sign in with email and password (or an email link, or Google once it's set up) to sync across devices. Without an account, everything stays in your browser's localStorage; on first sign-in you can move it into the account. Export and import a JSON backup from the footer either way.
 - Light and dark themes, full keyboard support, reduced-motion support, and layouts down to phone width.
 
 | Calendar                                     | Log (dark)                        | Mobile                                 |
@@ -86,7 +86,7 @@ Sign-in emails go to the local mail catcher at http://localhost:54324. Run the d
 
 1. Create a project at [supabase.com](https://supabase.com). Then link it and apply the schema: `npx supabase link --project-ref <ref>` and `npx supabase db push --remote` (`--remote` targets the linked project; without it the CLI uses the local Docker database).
 2. **Authentication → URL Configuration**: set the Site URL to the Pages URL (e.g. `https://<user>.github.io/daily-todo/`), and add it and `http://localhost:5173/daily-todo/` to the redirect URLs.
-3. **Authentication → Sign In / Providers → Google**: create an OAuth client in Google Cloud (Web application, with the Supabase callback URL shown there as an authorized redirect URI), then paste its client ID and secret into Supabase.
+3. **Authentication → Sign In / Providers → Google**: create an OAuth client in Google Cloud (Web application, with the Supabase callback URL shown there as an authorized redirect URI), then paste its client ID and secret into Supabase. Optional: the Google button stays hidden until the `AUTH_GOOGLE` repository variable is `true` (`VITE_AUTH_GOOGLE=true` locally).
 4. In GitHub, under **Settings → Secrets and variables → Actions → Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The deploy workflow builds them in.
 
 The migrations grant table access to signed-in users explicitly. The local stack does this for new tables on its own and hosted projects may not, so a migration that only works locally usually means a missing `grant`.

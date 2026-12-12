@@ -78,6 +78,18 @@ describe('Sign in', () => {
   });
 });
 
+describe('Google sign-in', () => {
+  it('is offered only once it is turned on', () => {
+    renderAccount();
+    expect(screen.queryByRole('button', { name: /Google/ })).not.toBeInTheDocument();
+  });
+
+  it('shows its button when turned on', () => {
+    renderAccount({ google: true });
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
+  });
+});
+
 describe('Account', () => {
   const signedIn = { user: { id: 'u1', email: 'dana@example.com' } };
 
