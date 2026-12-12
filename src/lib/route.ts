@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type View = 'today' | 'calendar' | 'log';
+export type View = 'today' | 'calendar' | 'log' | 'account';
 
 export interface Route {
   view: View;
@@ -8,7 +8,7 @@ export interface Route {
   param?: string;
 }
 
-const VIEWS: readonly View[] = ['today', 'calendar', 'log'];
+const VIEWS: readonly View[] = ['today', 'calendar', 'log', 'account'];
 
 export function parseHash(hash: string): Route {
   const [view, param] = hash.replace(/^#\/?/, '').split('/');

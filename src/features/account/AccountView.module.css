@@ -1,0 +1,111 @@
+.account {
+  display: grid;
+  gap: var(--s5);
+  max-width: 28rem;
+}
+
+.head {
+  display: grid;
+  gap: var(--s3);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.lede {
+  color: var(--muted);
+}
+
+.lede strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.form {
+  display: grid;
+  gap: var(--s2);
+}
+
+.label {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.row {
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  padding-bottom: var(--s2);
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 150ms;
+}
+
+.row:focus-within {
+  border-color: var(--ink);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s2) 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--text-lg);
+}
+
+.input::placeholder {
+  color: var(--faint);
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.sent {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding: var(--s4);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.sent .btn-quiet,
+.sent button {
+  margin-left: calc(-1 * var(--s2));
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  color: var(--faint);
+  font-size: var(--text-sm);
+}
+
+.or::before,
+.or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+.google {
+  justify-content: center;
+}
+
+.note {
+  padding-left: var(--s3);
+  border-left: 2px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.error {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}

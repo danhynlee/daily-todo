@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { AppState, DateKey, TopicColor } from '../domain/types';
+import type { SyncStatus } from '../sync/syncQueue';
 
 export interface Actions {
   addGoal(date: DateKey, name: string): void;
@@ -14,12 +15,21 @@ export interface Actions {
   setTopicColor(topicId: string, color: TopicColor): void;
   setTopicArchived(topicId: string, archived: boolean): void;
   replaceState(state: AppState): void;
+  /** Replaces everything, like `replaceState`, and resolves once it's saved. */
+  importState(state: AppState): Promise<void>;
 }
+
+export type LoadPhase = 'loading' | 'ready' | 'error';
 
 export interface ContextValue {
   state: AppState;
   today: DateKey;
   actions: Actions;
+  /** Whether the data has loaded. Only an account's data loads slowly or fails. */
+  phase: LoadPhase;
+  retryLoad(): void;
+  /** Background saving to the account. Undefined in guest mode, which saves instantly. */
+  sync?: SyncStatus;
 }
 
 export const AppStateContext = createContext<ContextValue | null>(null);

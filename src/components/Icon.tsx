@@ -5,6 +5,7 @@ const paths = {
   left: 'M15 18l-6-6 6-6',
   right: 'M9 18l6-6-6-6',
   check: 'M5 12.5l4.5 4.5L19 7',
+  user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4.5 20a7.5 7.5 0 0115 0',
 } as const;
 
 export type IconName = keyof typeof paths;

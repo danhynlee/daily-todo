@@ -5,13 +5,16 @@ import './styles/global.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App';
-import { AppStateProvider } from './state/AppStateProvider';
+import { App, AppShellLoading } from './App';
+import { AuthProvider } from './state/AuthProvider';
+import { DataProvider } from './state/DataProvider';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppStateProvider>
-      <App />
-    </AppStateProvider>
+    <AuthProvider>
+      <DataProvider fallback={<AppShellLoading />}>
+        <App />
+      </DataProvider>
+    </AuthProvider>
   </StrictMode>,
 );

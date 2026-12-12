@@ -1,4 +1,6 @@
 import { href, type View } from '../lib/route';
+import { useAuth } from '../state/auth';
+import { Icon } from './Icon';
 import styles from './Nav.module.css';
 
 const LINKS: { view: View; label: string }[] = [
@@ -8,6 +10,7 @@ const LINKS: { view: View; label: string }[] = [
 ];
 
 export function Nav({ current }: { current: View }) {
+  const { enabled, user } = useAuth();
   return (
     <header className={styles.bar}>
       <a className={styles.brand} href={href('today')}>
@@ -28,6 +31,18 @@ export function Nav({ current }: { current: View }) {
             </li>
           ))}
         </ul>
+        {enabled && (
+          <a
+            className={styles.account}
+            href={href('account')}
+            aria-current={current === 'account' ? 'page' : undefined}
+            aria-label={user ? `Account (${user.email ?? 'signed in'})` : 'Sign in'}
+            title={user ? (user.email ?? 'Account') : 'Sign in to sync'}
+            data-signed-in={user ? '' : undefined}
+          >
+            {user ? (user.email?.[0]?.toUpperCase() ?? '•') : <Icon name="user" size={15} />}
+          </a>
+        )}
       </nav>
     </header>
   );
