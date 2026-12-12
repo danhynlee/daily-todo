@@ -84,10 +84,12 @@ Sign-in emails go to the local mail catcher at http://localhost:54324. Run the d
 
 ### Hosted
 
-1. Create a project at [supabase.com](https://supabase.com). Then link it and apply the schema: `npx supabase link --project-ref <ref>` and `npx supabase db push`.
+1. Create a project at [supabase.com](https://supabase.com). Then link it and apply the schema: `npx supabase link --project-ref <ref>` and `npx supabase db push --remote` (`--remote` targets the linked project; without it the CLI uses the local Docker database).
 2. **Authentication → URL Configuration**: set the Site URL to the Pages URL (e.g. `https://<user>.github.io/daily-todo/`), and add it and `http://localhost:5173/daily-todo/` to the redirect URLs.
 3. **Authentication → Sign In / Providers → Google**: create an OAuth client in Google Cloud (Web application, with the Supabase callback URL shown there as an authorized redirect URI), then paste its client ID and secret into Supabase.
 4. In GitHub, under **Settings → Secrets and variables → Actions → Variables**, add `SUPABASE_URL` and `SUPABASE_ANON_KEY`. The deploy workflow builds them in.
+
+The migrations grant table access to signed-in users explicitly. The local stack does this for new tables on its own and hosted projects may not, so a migration that only works locally usually means a missing `grant`.
 
 ## Deploying
 

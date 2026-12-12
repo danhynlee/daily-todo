@@ -94,6 +94,7 @@ describe('Daily Focus, signed in', () => {
     const { user } = renderSignedIn(server);
 
     const retry = await screen.findByRole('button', { name: 'Try again' });
+    expect(screen.getByText(/Couldn't reach the server/)).toBeInTheDocument();
     down = false;
     await user.click(retry);
     expect(await screen.findByText(/Nothing planned yet/)).toBeInTheDocument();

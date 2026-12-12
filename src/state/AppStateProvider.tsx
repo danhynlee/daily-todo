@@ -13,6 +13,7 @@ import { emptyState, type AppState, type DateKey } from '../domain/types';
 import { todayKey } from '../lib/date';
 import { newId } from '../lib/id';
 import { LocalStorageAdapter, type StorageAdapter } from '../lib/storage';
+import { isNetworkError } from '../sync/supabaseAdapter';
 import { AppStateContext, type Actions, type ContextValue, type LoadPhase } from './context';
 
 /** Today's date, kept current across midnight and when the tab wakes up. */
@@ -68,7 +69,7 @@ export function AppStateProvider({ children, storage }: ProviderProps) {
       (error: unknown) => {
         if (!active) return;
         console.error('Daily Focus could not load your data.', error);
-        setPhase('error');
+        setPhase(isNetworkError(error) ? 'unreachable' : 'refused');
       },
     );
     return () => {

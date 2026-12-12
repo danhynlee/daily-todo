@@ -19,7 +19,11 @@ export interface Actions {
   importState(state: AppState): Promise<void>;
 }
 
-export type LoadPhase = 'loading' | 'ready' | 'error';
+/**
+ * `unreachable`: the request never got an answer (offline, or the server is down).
+ * `refused`: the server answered with an error, such as missing permissions.
+ */
+export type LoadPhase = 'loading' | 'ready' | 'unreachable' | 'refused';
 
 export interface ContextValue {
   state: AppState;

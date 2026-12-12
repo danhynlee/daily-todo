@@ -26,9 +26,13 @@ export function App() {
           <AccountView />
         ) : phase === 'loading' ? (
           <p className={styles.notice}>Loading your data…</p>
-        ) : phase === 'error' ? (
+        ) : phase === 'unreachable' || phase === 'refused' ? (
           <div className={styles.notice} role="alert">
-            <p>Couldn't load your data. Check your connection.</p>
+            <p>
+              {phase === 'unreachable'
+                ? "Couldn't reach the server to load your data. Check your connection."
+                : 'The server refused to load your data. This is a problem on our side, not with your connection.'}
+            </p>
             <button type="button" className="btn" onClick={retryLoad}>
               Try again
             </button>

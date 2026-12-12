@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reducer } from '../domain/reducer';
 import { emptyState } from '../domain/types';
 import { fakeServer } from '../test/fakeServer';
-import { isRetryable, SupabaseAdapter } from './supabaseAdapter';
+import { isNetworkError, isRetryable, SupabaseAdapter } from './supabaseAdapter';
 
 describe('SupabaseAdapter', () => {
   beforeEach(() => vi.useFakeTimers());
@@ -56,6 +56,14 @@ describe('SupabaseAdapter', () => {
     expect(adapter.sync.status).toBe('error');
     expect(onChange).toHaveBeenCalledWith(emptyState());
     disconnect();
+  });
+
+  it('tells network failures from server errors', () => {
+    expect(isNetworkError(new TypeError('Failed to fetch'))).toBe(true);
+    expect(isNetworkError({ code: '', message: 'TypeError: Failed to fetch' })).toBe(true);
+    expect(isNetworkError({ code: '42501', message: 'permission denied for table topics' })).toBe(
+      false,
+    );
   });
 
   it('tells lasting refusals from passing failures', () => {

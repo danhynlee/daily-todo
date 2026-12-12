@@ -18,6 +18,13 @@ export function isRetryable(error: unknown): boolean {
   return !(typeof code === 'string' && /^(22|23|42|P0)[0-9A-Z]{3}$/.test(code));
 }
 
+/** Whether a request failed before the server answered: offline, DNS, a dropped connection. */
+export function isNetworkError(error: unknown): boolean {
+  if (error instanceof TypeError) return true;
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code !== 'string' || code === '';
+}
+
 /**
  * Keeps app state in the signed-in user's Supabase account.
  *
